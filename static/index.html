@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alb-Access Control System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="manifest" href="/static/manifest.json">
+    <meta name="theme-color" content="#00f0d4">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
+    <!-- MQTT.js via CDN -->
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+    <!-- face-api.js para deteccion facial en tiempo real -->
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    <!-- Chart.js para graficas -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+    <!-- ═══════════════════════════════════════════════════
+         SCREEN: LANDING (Portal de entrada)
+         ═══════════════════════════════════════════════════ -->
+    <div id="screen-landing" class="screen active">
+        <div class="glow-blob"></div>
+        <div class="page">
+            <header class="landing-header">
+                <div class="logo"><div class="logo-dot"></div> Albert·Comas</div>
+            </header>
+
+            <div class="hero">
+                <div class="hero-left">
+                    <div class="badge"><div class="logo-dot"></div><span>IoT + MQTT + Facial Recognition — v1.0</span></div>
+
+                    <h1 class="hero-title">
+                        <span class="thin">Alb-Control</span>
+                        SYSTEM<br>
+                        <span class="accent">FACIAL</span>
+                    </h1>
+
+                    <p class="hero-desc">Sistema de control de acceso por reconocimiento facial e integracion IoT en tiempo real.</p>
+
+                    <div class="hero-actions">
+                        <button class="btn-primary" onclick="navigateTo('login')">
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6h8M6 2l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg>
+                            Accede a tu cuenta
+                        </button>
+                        <button class="btn-secondary" onclick="navigateTo('register')">
+                            <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M5 1v8M1 5h8" stroke="currentColor" stroke-width="1.5"/></svg>
+                            Crear cuenta nueva
+                        </button>
+                        <button class="btn-link" onclick="navigateTo('forgot')">He olvidado mi acceso →</button>
+                    </div>
+
+                    <div class="hero-stats">
+                        <div class="stat"><span class="stat-value">99.7%</span><span class="stat-label">Precision</span></div>
+                        <div class="stat"><span class="stat-value">5s</span><span class="stat-label">Escaneo</span></div>
+                        <div class="stat"><span class="stat-value">128</span><span class="stat-label">Floats</span></div>
+                    </div>
+                </div>
+
+                <div class="hero-right">
+                    <div class="scanner-wrap">
+                        <svg class="scanner-svg" viewBox="0 0 380 380" fill="none">
+                            <circle cx="190" cy="190" r="150" stroke="rgba(0,255,209,0.06)" stroke-width="1"/>
+                            <circle cx="190" cy="190" r="120" stroke="rgba(0,255,209,0.08)" stroke-width="1" stroke-dasharray="4 6"/>
+                            <ellipse cx="190" cy="185" rx="72" ry="88" stroke="rgba(0,255,209,0.25)" stroke-width="1"/>
+                            <line x1="148" y1="155" x2="232" y2="155" stroke="rgba(0,255,209,0.1)" stroke-width="0.5"/>
+                            <line x1="148" y1="200" x2="232" y2="200" stroke="rgba(0,255,209,0.1)" stroke-width="0.5"/>
+                            <line x1="190" y1="97" x2="190" y2="273" stroke="rgba(0,255,209,0.06)" stroke-width="0.5"/>
+                            <ellipse cx="165" cy="170" rx="16" ry="10" stroke="rgba(0,255,209,0.3)" stroke-width="1"/>
+                            <ellipse cx="215" cy="170" rx="16" ry="10" stroke="rgba(0,255,209,0.3)" stroke-width="1"/>
+                            <circle cx="165" cy="170" r="5" fill="rgba(0,255,209,0.15)" stroke="rgba(0,255,209,0.6)" stroke-width="1"/>
+                            <circle cx="215" cy="170" r="5" fill="rgba(0,255,209,0.15)" stroke="rgba(0,255,209,0.6)" stroke-width="1"/>
+                            <circle cx="167" cy="168" r="1.5" fill="rgba(0,255,209,0.8)"/>
+                            <circle cx="217" cy="168" r="1.5" fill="rgba(0,255,209,0.8)"/>
+                            <path d="M183 185 Q190 195 197 185" stroke="rgba(0,255,209,0.2)" stroke-width="1" fill="none"/>
+                            <line x1="183" y1="185" x2="183" y2="175" stroke="rgba(0,255,209,0.15)" stroke-width="0.5"/>
+                            <line x1="197" y1="185" x2="197" y2="175" stroke="rgba(0,255,209,0.15)" stroke-width="0.5"/>
+                            <path d="M170 215 Q190 225 210 215" stroke="rgba(0,255,209,0.25)" stroke-width="1" fill="none"/>
+                            <path d="M170 215 Q190 208 210 215" stroke="rgba(0,255,209,0.1)" stroke-width="0.5" fill="none"/>
+                            <path d="M118 175 Q140 165 148 170" stroke="rgba(0,255,209,0.12)" stroke-width="0.5" fill="none"/>
+                            <path d="M262 175 Q240 165 232 170" stroke="rgba(0,255,209,0.12)" stroke-width="0.5" fill="none"/>
+                            <path d="M155 120 L165 110 L190 105 L215 110 L225 120" stroke="rgba(0,255,209,0.15)" stroke-width="0.5" fill="none"/>
+                            <path d="M148 240 L155 258 L190 270 L225 258 L232 240" stroke="rgba(0,255,209,0.15)" stroke-width="0.5" fill="none"/>
+                            <line x1="60" y1="97" x2="118" y2="97" stroke="rgba(0,255,209,0.15)" stroke-width="0.5"/>
+                            <line x1="60" y1="273" x2="118" y2="273" stroke="rgba(0,255,209,0.15)" stroke-width="0.5"/>
+                            <line x1="62" y1="97" x2="62" y2="273" stroke="rgba(0,255,209,0.1)" stroke-width="0.5"/>
+                            <line x1="320" y1="97" x2="262" y2="97" stroke="rgba(0,255,209,0.15)" stroke-width="0.5"/>
+                            <line x1="320" y1="273" x2="262" y2="273" stroke="rgba(0,255,209,0.15)" stroke-width="0.5"/>
+                            <line x1="318" y1="97" x2="318" y2="273" stroke="rgba(0,255,209,0.1)" stroke-width="0.5"/>
+                        </svg>
+                        <div class="corner tl"></div><div class="corner tr"></div>
+                        <div class="corner bl"></div><div class="corner br"></div>
+                        <div class="scan-line-landing"></div>
+                        <div class="face-dots">
+                            <div class="dot" style="top:27%;left:50%;animation-delay:0s"></div>
+                            <div class="dot" style="top:30%;left:40%;animation-delay:0.2s"></div>
+                            <div class="dot" style="top:30%;left:60%;animation-delay:0.4s"></div>
+                            <div class="dot" style="top:43%;left:43%;animation-delay:0.1s"></div>
+                            <div class="dot" style="top:43%;left:57%;animation-delay:0.3s"></div>
+                            <div class="dot" style="top:53%;left:50%;animation-delay:0.5s"></div>
+                            <div class="dot" style="top:58%;left:44%;animation-delay:0.6s"></div>
+                            <div class="dot" style="top:58%;left:56%;animation-delay:0.8s"></div>
+                            <div class="dot" style="top:68%;left:40%;animation-delay:0.2s"></div>
+                            <div class="dot" style="top:68%;left:60%;animation-delay:0.4s"></div>
+                            <div class="dot" style="top:72%;left:50%;animation-delay:0.7s"></div>
+                        </div>
+                        <div class="data-tag left"><span class="tag-label">Confianza</span><span class="tag-value">99.4%</span></div>
+                        <div class="data-tag right"><span class="tag-label">Latencia</span><span class="tag-value">0.28s</span></div>
+                        <div class="data-tag bottom"><span class="tag-label">Estado</span><span class="tag-value">VERIFICADO</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="landing-footer">
+                <div class="footer-left">v1.0 — ALB-ACCESS CONTROL SYSTEM</div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         SCREEN: LOGIN (Reconocimiento facial)
+         ═══════════════════════════════════════════════════ -->
+    <div id="screen-login" class="screen">
+        <div class="screen-header">
+            <button class="btn-back" onclick="navigateTo('landing')">&#8592; Volver</button>
+            <h2>Iniciar Sesion</h2>
+        </div>
+        <div class="login-container">
+            <!-- Step 1: Camera selection -->
+            <div id="login-step-camera" class="login-step active">
+                <div class="step-info">
+                    <div class="step-number">1</div>
+                    <p>Selecciona tu camara y permite el acceso</p>
+                </div>
+                <div class="camera-select-wrapper">
+                    <select id="login-camera-select" class="select-styled">
+                        <option value="">-- Selecciona camara --</option>
+                    </select>
+                    <button class="btn-accent" onclick="startLoginCamera()">Activar Camara</button>
+                </div>
+            </div>
+
+            <!-- Step 2: Face scan -->
+            <div id="login-step-scan" class="login-step">
+                <div class="camera-viewport">
+                    <video id="login-video" autoplay playsinline></video>
+                    <canvas id="login-overlay"></canvas>
+                    <div class="oval-guide"></div>
+                    <div class="scan-effect" id="login-scan-effect"></div>
+                    <div id="login-face-status" class="face-badge">
+                        <span id="login-face-text">Buscando cara...</span>
+                    </div>
+                    <div id="login-countdown" class="countdown-display hidden">
+                        <span id="login-countdown-text">5</span>
+                    </div>
+                </div>
+                <p id="login-instruction" class="instruction-text">Coloca tu cara en el ovalo</p>
+            </div>
+
+            <!-- Result overlay -->
+            <div id="login-result" class="result-overlay hidden">
+                <div id="login-result-content" class="result-card">
+                    <!-- Filled dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         SCREEN: REGISTER (Crear cuenta - multi-step)
+         ═══════════════════════════════════════════════════ -->
+    <div id="screen-register" class="screen">
+        <div class="screen-header">
+            <button class="btn-back" onclick="navigateTo('landing')">&#8592; Volver</button>
+            <h2>Crear Cuenta</h2>
+        </div>
+        <div class="register-container">
+            <!-- Progress bar -->
+            <div class="progress-bar">
+                <div class="progress-step active" data-step="1">1</div>
+                <div class="progress-line"></div>
+                <div class="progress-step" data-step="2">2</div>
+                <div class="progress-line"></div>
+                <div class="progress-step" data-step="3">3</div>
+            </div>
+
+            <!-- Step 1: Personal data -->
+            <div id="reg-step-1" class="reg-step active">
+                <h3>Datos Personales</h3>
+                <div class="form-field">
+                    <label>Nombre</label>
+                    <input type="text" id="reg-name" placeholder="Tu nombre">
+                </div>
+                <div class="form-field">
+                    <label>Apellido</label>
+                    <input type="text" id="reg-surname" placeholder="Tu apellido">
+                </div>
+                <div class="form-field">
+                    <label>Correo electronico</label>
+                    <input type="email" id="reg-email" placeholder="tu@email.com">
+                </div>
+                <div id="reg-error-1" class="error-msg hidden"></div>
+                <button class="btn-accent btn-full" onclick="registerStep1()">Siguiente</button>
+            </div>
+
+            <!-- Step 2: Verify code -->
+            <div id="reg-step-2" class="reg-step">
+                <h3>Verificacion</h3>
+                <p class="step-desc">Hemos enviado un codigo de verificacion a tu correo electronico. Introducelo aqui:</p>
+                <div class="form-field">
+                    <label>Codigo de verificacion</label>
+                    <input type="text" id="reg-code" placeholder="123456" maxlength="6" class="code-input">
+                </div>
+                <div id="reg-error-2" class="error-msg hidden"></div>
+                <button class="btn-accent btn-full" onclick="registerStep2()">Verificar</button>
+            </div>
+
+            <!-- Step 3: Face capture -->
+            <div id="reg-step-3" class="reg-step">
+                <h3>Registro Facial</h3>
+                <p class="step-desc">Coloca tu cara frente a la camara para registrar tu identidad</p>
+                <div class="camera-select-wrapper">
+                    <select id="reg-camera-select" class="select-styled">
+                        <option value="">-- Selecciona camara --</option>
+                    </select>
+                    <button class="btn-accent" onclick="startRegisterCamera()">Activar Camara</button>
+                </div>
+                <div class="camera-viewport" id="reg-camera-viewport" style="display:none;">
+                    <video id="reg-video" autoplay playsinline></video>
+                    <canvas id="reg-overlay"></canvas>
+                    <div class="oval-guide"></div>
+                    <div class="scan-effect" id="reg-scan-effect"></div>
+                    <div id="reg-face-status" class="face-badge">
+                        <span id="reg-face-text">Buscando cara...</span>
+                    </div>
+                    <div id="reg-countdown" class="countdown-display hidden">
+                        <span id="reg-countdown-text">5</span>
+                    </div>
+                </div>
+                <div id="reg-error-3" class="error-msg hidden"></div>
+                <button id="btn-capture-face" class="btn-accent btn-full hidden" onclick="registerStep3Capture()">Registrar Cara</button>
+            </div>
+
+            <!-- Step: Success -->
+            <div id="reg-step-success" class="reg-step">
+                <div class="success-card">
+                    <div class="success-icon">&#10003;</div>
+                    <h3>Usuario Registrado</h3>
+                    <p id="reg-success-name"></p>
+                    <p class="step-desc">Ya puedes iniciar sesion con tu cara</p>
+                    <button class="btn-accent btn-full" onclick="navigateTo('login')">Ir a Login</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         SCREEN: FORGOT (Problemas de acceso)
+         ═══════════════════════════════════════════════════ -->
+    <div id="screen-forgot" class="screen">
+        <div class="screen-header">
+            <button class="btn-back" onclick="navigateTo('landing')">&#8592; Volver</button>
+            <h2>Problemas de Acceso</h2>
+        </div>
+        <div class="forgot-container">
+            <div class="forgot-options">
+                <div class="forgot-card" onclick="navigateTo('register')">
+                    <h3>No tengo cuenta</h3>
+                    <p>Crear una cuenta nueva con reconocimiento facial</p>
+                </div>
+                <div class="forgot-card" onclick="showReVerify()">
+                    <h3>Ya tengo cuenta</h3>
+                    <p>Verificar mi identidad con el correo asociado</p>
+                </div>
+            </div>
+            <!-- Re-verify form -->
+            <div id="forgot-reverify" class="hidden">
+                <h3>Confirmar Usuario Existente</h3>
+                <div class="form-field">
+                    <label>Correo electronico</label>
+                    <input type="email" id="forgot-email" placeholder="tu@email.com">
+                </div>
+                <div id="forgot-error" class="error-msg hidden"></div>
+                <button class="btn-accent btn-full" onclick="forgotSendCode()">Enviar Codigo</button>
+                <div id="forgot-code-section" class="hidden" style="margin-top:16px;">
+                    <div class="form-field">
+                        <label>Codigo de verificacion</label>
+                        <input type="text" id="forgot-code" placeholder="123456" maxlength="6" class="code-input">
+                    </div>
+                    <button class="btn-accent btn-full" onclick="forgotVerifyCode()">Verificar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         SCREEN: PROFILE (Perfil de usuario)
+         ═══════════════════════════════════════════════════ -->
+    <div id="screen-profile" class="screen">
+        <div class="screen-header">
+            <button class="btn-back" onclick="logout()">&#8592; Cerrar Sesion</button>
+            <h2>Mi Perfil</h2>
+        </div>
+        <div class="profile-container">
+            <!-- Profile header card -->
+            <div class="profile-top">
+                <div class="profile-avatar" id="profile-avatar">
+                    <span id="profile-initials">AB</span>
+                </div>
+                <div class="profile-top-info">
+                    <h3 id="profile-name">Albert Comas</h3>
+                    <p id="profile-email" class="text-dim">albertcomaas@gmail.com</p>
+                </div>
+                <div class="profile-photo-btn">
+                    <label for="profile-photo-input" class="btn-sm btn-accent" style="cursor:pointer;">Cambiar foto</label>
+                    <input type="file" id="profile-photo-input" accept="image/*" onchange="uploadProfilePhoto()" style="display:none;">
+                </div>
+            </div>
+
+            <!-- Profile sections -->
+            <div class="profile-sections">
+                <!-- Datos personales -->
+                <div class="profile-section">
+                    <h4>Datos Personales</h4>
+                    <div class="profile-data-grid">
+                        <div class="profile-data-item">
+                            <span class="data-label">Nombre</span>
+                            <span class="data-value" id="profile-data-name">--</span>
+                        </div>
+                        <div class="profile-data-item">
+                            <span class="data-label">Apellido</span>
+                            <span class="data-value" id="profile-data-surname">--</span>
+                        </div>
+                        <div class="profile-data-item">
+                            <span class="data-label">Correo</span>
+                            <span class="data-value" id="profile-data-email">--</span>
+                        </div>
+                        <div class="profile-data-item">
+                            <span class="data-label">Cuenta creada</span>
+                            <span class="data-value" id="profile-data-created">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Frase personal -->
+                <div class="profile-section">
+                    <h4>Frase Personal</h4>
+                    <div class="profile-phrase-row">
+                        <input type="text" id="profile-phrase" placeholder="Escribe tu frase favorita..." class="phrase-input">
+                        <button class="btn-sm btn-accent" onclick="savePhrase()">Guardar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════
+         SCREEN: ADMIN (Panel de administracion)
+         ═══════════════════════════════════════════════════ -->
+    <div id="screen-admin" class="screen">
+        <div class="screen-header">
+            <button class="btn-back" onclick="logout()">&#8592; Cerrar Sesion</button>
+            <h2>Panel de Administracion</h2>
+            <div class="admin-status-bar">
+                <span id="admin-mqtt-status" class="badge badge-off">MQTT</span>
+                <span id="admin-ws-status" class="badge badge-off">WS</span>
+            </div>
+        </div>
+
+        <!-- Admin nav tabs -->
+        <div class="admin-tabs">
+            <button class="tab active" onclick="switchAdminTab('overview')">Mi Cuenta</button>
+            <button class="tab" onclick="switchAdminTab('users')">Usuarios</button>
+            <button class="tab" onclick="switchAdminTab('history')">Historial</button>
+            <button class="tab" onclick="switchAdminTab('events')">Event Log</button>
+            <button class="tab" onclick="switchAdminTab('besso')">Besso Digital</button>
+            <button class="tab" onclick="switchAdminTab('simulate')">Simulacion</button>
+            <button class="tab" onclick="switchAdminTab('telegram')">Telegram</button>
+        </div>
+
+        <!-- Tab: Overview / Mi Cuenta -->
+        <div id="admin-tab-overview" class="admin-panel active">
+            <div class="profile-card compact">
+                <div class="profile-avatar" id="admin-avatar">
+                    <span id="admin-initials">AC</span>
+                </div>
+                <h3 id="admin-name">Albert Comas</h3>
+                <p id="admin-email" class="text-dim">albertcomaas@gmail.com</p>
+                <div class="profile-phrase-wrapper">
+                    <label>Frase personal</label>
+                    <input type="text" id="admin-phrase" placeholder="Escribe tu frase..." class="phrase-input">
+                    <button class="btn-sm btn-accent" onclick="saveAdminPhrase()">Guardar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Users -->
+        <div id="admin-tab-users" class="admin-panel">
+            <div class="panel-header">
+                <h3>Usuarios Registrados</h3>
+                <button class="btn-sm btn-accent" onclick="loadUsers()">Refrescar</button>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th>Verificado</th>
+                            <th>Cara</th>
+                            <th>Fecha</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-body">
+                        <tr><td colspan="6" class="empty-cell">Cargando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tab: History -->
+        <div id="admin-tab-history" class="admin-panel">
+            <div class="panel-header">
+                <h3>Historial de Accesos</h3>
+                <button class="btn-sm btn-accent" onclick="loadHistory()">Refrescar</button>
+            </div>
+
+            <!-- Stats cards -->
+            <div class="stats-row">
+                <div class="stat-card">
+                    <span class="stat-value" id="stat-total">0</span>
+                    <span class="stat-label">Total accesos</span>
+                </div>
+                <div class="stat-card stat-granted">
+                    <span class="stat-value" id="stat-granted">0</span>
+                    <span class="stat-label">Concedidos</span>
+                </div>
+                <div class="stat-card stat-denied">
+                    <span class="stat-value" id="stat-denied">0</span>
+                    <span class="stat-label">Denegados</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" id="stat-users">0</span>
+                    <span class="stat-label">Usuarios</span>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-row">
+                <div class="chart-card">
+                    <h4>Accesos por dia</h4>
+                    <canvas id="chart-daily"></canvas>
+                </div>
+                <div class="chart-card chart-small">
+                    <h4>Concedidos vs Denegados</h4>
+                    <canvas id="chart-donut"></canvas>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Hora</th>
+                            <th>Usuario</th>
+                            <th>Estado</th>
+                            <th>Metodo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body">
+                        <tr><td colspan="4" class="empty-cell">Sin registros</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tab: Events -->
+        <div id="admin-tab-events" class="admin-panel">
+            <div class="panel-header">
+                <h3>Event Log (MQTT en tiempo real)</h3>
+            </div>
+            <div id="event-log" class="event-log-panel">
+                <p class="log-line">Esperando eventos...</p>
+            </div>
+        </div>
+
+        <!-- Tab: Besso Digital -->
+        <div id="admin-tab-besso" class="admin-panel">
+            <div class="panel-header">
+                <h3>Besso Digital</h3>
+                <p class="text-dim">Simulacion de placa IoT - Besso 02</p>
+            </div>
+            <div class="besso-wrapper">
+                <div class="besso-board-real">
+                    <img src="/static/img/placa.png" alt="Placa IoT Besso 02" class="besso-img">
+
+                    <!-- Hide baked-in sensor text from image -->
+                    <div class="besso-hide-sensors"></div>
+                    <div class="besso-hide-ldr"></div>
+
+                    <!-- OLED overlay -->
+                    <div class="besso-oled-overlay" id="besso-oled">
+                        <p class="oled-line oled-header" id="oled-line1">ALB-ACS v1.0</p>
+                        <p class="oled-line oled-status" id="oled-line2">STANDBY</p>
+                        <p class="oled-line oled-user" id="oled-line3"></p>
+                        <p class="oled-line oled-datetime" id="oled-line4"></p>
+                    </div>
+
+                    <!-- LED overlays -->
+                    <div class="besso-led-overlay besso-led-green-pos" id="besso-led-green"></div>
+                    <div class="besso-led-overlay besso-led-red-pos" id="besso-led-red"></div>
+
+                    <!-- Relay -->
+                    <div class="besso-relay-overlay" id="besso-relay-switch"></div>
+                </div>
+                <div class="besso-info">
+                    <p>MQTT: <code id="besso-mqtt-topic">estado/hardware</code></p>
+                    <p>Ultimo: <code id="besso-last-msg">--</code></p>
+                </div>
+
+                <!-- LED Position Editor -->
+                <div class="led-editor">
+                    <button class="btn-sm btn-accent" id="btn-led-edit" onclick="toggleLedDrag()">Editar LEDs</button>
+                    <span id="led-edit-hint" class="text-dim hidden" style="margin-left:8px;font-size:0.8rem;">Arrastra los LEDs sobre la placa. Pulsa "Guardar" cuando esten bien.</span>
+                    <button id="btn-led-save" class="btn-sm btn-accent hidden" style="margin-left:8px;" onclick="saveLedPositions()">Guardar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Simulate -->
+        <div id="admin-tab-simulate" class="admin-panel">
+            <div class="panel-header">
+                <h3>Simulacion de Acceso</h3>
+                <p class="text-dim">Simula accesos sin camara para probar MQTT y hardware</p>
+            </div>
+            <div class="simulate-actions">
+                <button class="btn-accent btn-lg" onclick="simulateAccess(true)">
+                    Simular Acceso Permitido
+                </button>
+                <button class="btn-danger btn-lg" onclick="simulateAccess(false)">
+                    Simular Acceso Denegado
+                </button>
+            </div>
+            <div class="simulate-camera-section">
+                <h4>Reconocimiento en vivo</h4>
+                <div class="camera-select-wrapper">
+                    <select id="admin-camera-select" class="select-styled">
+                        <option value="">-- Selecciona camara --</option>
+                    </select>
+                    <button class="btn-accent" onclick="startAdminCamera()">Activar</button>
+                    <button class="btn-danger" onclick="stopAdminCamera()">Parar</button>
+                </div>
+                <div class="camera-viewport small" id="admin-camera-viewport" style="display:none;">
+                    <video id="admin-video" autoplay playsinline></video>
+                    <canvas id="admin-overlay"></canvas>
+                    <div class="oval-guide"></div>
+                    <div id="admin-face-status" class="face-badge">
+                        <span id="admin-face-text">Buscando cara...</span>
+                    </div>
+                </div>
+                <button id="btn-admin-recognize" class="btn-accent btn-full hidden" onclick="adminRecognize()">Reconocer Cara</button>
+            </div>
+        </div>
+
+        <!-- Tab: Telegram -->
+        <div id="admin-tab-telegram" class="admin-panel">
+            <div class="panel-header">
+                <h3>Logs de Telegram</h3>
+                <button class="btn-sm btn-accent" onclick="loadTelegramLogs()">Refrescar</button>
+            </div>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Hora</th>
+                            <th>Direccion</th>
+                            <th>Mensaje</th>
+                        </tr>
+                    </thead>
+                    <tbody id="telegram-body">
+                        <tr><td colspan="3" class="empty-cell">Sin logs</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+    <script>
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("/static/sw.js");
+        }
+    </script>
+</body>
+</html>

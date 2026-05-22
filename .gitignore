@@ -1,0 +1,19 @@
+venv/
+__pycache__/
+*.pyc
+data/access.db
+data/faces/
+static/profiles/
+.env
+node_modules/
+*.merged.bin
+
+# Config local de Claude Code
+.claude/
+
+# Video demo (94 MB, entregado aparte)
+presentation/demo_alb-acs.mp4
+
+# Credenciales reales del hardware (usar los .example como plantilla)
+IoT-02_wifiCredentials.h
+IoT-02_mqttCredentials.h

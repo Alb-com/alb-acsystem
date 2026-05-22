@@ -1,0 +1,17 @@
+# ── Backend ───────────────────────────────
+fastapi
+uvicorn[standard]
+python-dotenv
+python-multipart
+
+# ── MQTT ──────────────────────────────────
+paho-mqtt==1.6.1
+
+# ── Utilidades ────────────────────────────
+numpy
+
+# ── Telegram ──────────────────────────────
+python-telegram-bot
+
+# ── Database ──────────────────────────────
+aiosqlite
